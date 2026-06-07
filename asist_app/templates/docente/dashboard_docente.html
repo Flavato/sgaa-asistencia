@@ -1,0 +1,168 @@
+{% extends 'panel_docente.html' %}
+
+{% block titulo %}
+Panel Docente
+{% endblock %}
+
+
+{% block contenido %}
+
+<div class="container">
+
+    <!-- SALUDO -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h4> Bienvenido/a, {{ user.nombre }} {{ user.apellido }}</h4>
+            <p class="text-muted">
+                <i class="fa-solid fa-id-card"></i> Legajo: {{ user.legajo_matricula|default:"No asignado" }}
+            </p>
+        </div>
+    </div>
+
+    <!-- BOTONES -->
+    <div class="row g-4">
+
+        <!-- TOKEN -->
+        <div class="col-md-3">
+            <div class="card shadow">
+                <div class="card-body text-center">
+                    <i class="fa-solid fa-key fa-3x text-primary"></i>
+                    <h5 class="mt-3">Token</h5>
+                    <button class="btn btn-primary"
+                            data-bs-toggle="modal"
+                            data-bs-target="#tokenModal">
+                        <i class="fa-solid fa-plus"></i> Generar
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- QR -->
+        <div class="col-md-3">
+            <div class="card shadow">
+                <div class="card-body text-center">
+                    <i class="fa-solid fa-qrcode fa-3x text-success"></i>
+                    <h5 class="mt-3">QR</h5>
+                    <button class="btn btn-success"
+                            data-bs-toggle="modal"
+                            data-bs-target="#qrModal">
+                        <i class="fa-solid fa-eye"></i> Ver QR
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ASISTENCIAS -->
+        <div class="col-md-3">
+            <div class="card shadow">
+                <div class="card-body text-center">
+                    <i class="fa-solid fa-clipboard-check fa-3x text-warning"></i>
+                    <h5 class="mt-3">Asistencias</h5>
+                    <button class="btn btn-warning"
+                            data-bs-toggle="modal"
+                            data-bs-target="#asistenciaModal">
+                        <i class="fa-solid fa-list"></i> Ver
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- PERFIL -->
+        <div class="col-md-3">
+            <div class="card shadow">
+                <div class="card-body text-center">
+                    <i class="fa-solid fa-user fa-3x text-info"></i>
+                    <h5 class="mt-3">Perfil</h5>
+                    <button class="btn btn-info"
+                            data-bs-toggle="modal"
+                            data-bs-target="#perfilModal">
+                        <i class="fa-solid fa-address-card"></i> Ver
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- MODAL TOKEN -->
+<div class="modal fade" id="tokenModal">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5><i class="fa-solid fa-key"></i> Token de Asistencia</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center">
+                <p class="text-muted">Para generar un token, primero debe <strong>iniciar una clase</strong> desde "Mis Cursos".</p>
+                <p class="text-muted">El token se generará automáticamente al iniciar la clase.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL QR -->
+<div class="modal fade" id="qrModal">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5><i class="fa-solid fa-qrcode"></i> Código QR</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center">
+                <p class="text-muted">El QR se mostrará aquí cuando inicie una clase.</p>
+                <p class="text-muted">Los alumnos deberán escanearlo para registrar su asistencia.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL ASISTENCIAS -->
+<div class="modal fade" id="asistenciaModal">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-warning">
+                <h5><i class="fa-solid fa-clipboard-check"></i> Asistencias</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p class="text-muted text-center">No hay clases registradas aún.</p>
+                <p class="text-muted text-center">Inicie una clase desde "Mis Cursos" para ver asistencias.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL PERFIL -->
+<div class="modal fade" id="perfilModal">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-info text-white">
+                <h5><i class="fa-solid fa-user"></i> Mi Perfil</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p><strong><i class="fa-solid fa-user"></i> Nombre:</strong> {{ user.apellido }}, {{ user.nombre }}</p>
+                <p><strong><i class="fa-solid fa-envelope"></i> Email:</strong> {{ user.email }}</p>
+                <p><strong><i class="fa-solid fa-id-card"></i> DNI:</strong> {{ user.dni }}</p>
+                <p><strong><i class="fa-solid fa-hashtag"></i> Legajo:</strong> {{ user.legajo_matricula|default:"No asignado" }}</p>
+                <p><strong><i class="fa-solid fa-user-tag"></i> Rol:</strong> {{ user.get_rol_display }}</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
