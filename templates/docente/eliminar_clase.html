@@ -1,0 +1,9 @@
+{% extends 'docente/base_docente.html' %}
+{% block titulo %}Eliminar clase{% endblock %}
+{% block contenido %}
+<div class="alert alert-danger">
+    <h4>Eliminar clase</h4>
+    <p>Vas a eliminar: {{ clase.curso }} - {{ clase.fecha }} - {{ clase.tema }}</p>
+    <form method="post">{% csrf_token %}<button class="btn btn-danger">Eliminar</button><a href="{% url 'asistencia:historial_clases' %}" class="btn btn-secondary ms-2">Cancelar</a></form>
+</div>
+{% endblock %}

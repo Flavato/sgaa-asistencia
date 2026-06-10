@@ -1,0 +1,19 @@
+{% extends 'bedelia/base_bedelia.html' %}
+{% block titulo %}Cursos{% endblock %}
+{% block encabezado %}Cursos{% endblock %}
+{% block contenido %}
+<div class="card border-0 shadow-sm mb-4"><div class="card-body">
+    <form method="post" class="row g-3">{% csrf_token %}
+        <div class="col-md-3"><label class="form-label">Materia</label><select name="espacio" class="form-select" required>{% for e in espacios %}<option value="{{ e.id }}" {% if curso_edicion and curso_edicion.espacio_id == e.id %}selected{% endif %}>{{ e.nombre }}</option>{% endfor %}</select></div>
+        <div class="col-md-3"><label class="form-label">Comision</label><select name="comision" class="form-select" required>{% for c in comisiones %}<option value="{{ c.id }}" {% if curso_edicion and curso_edicion.comision_id == c.id %}selected{% endif %}>{{ c.nombre }}</option>{% endfor %}</select></div>
+        <div class="col-md-3"><label class="form-label">Ciclo</label><select name="ciclo" class="form-select" required>{% for c in ciclos %}<option value="{{ c.id }}" {% if curso_edicion and curso_edicion.ciclo_id == c.id %}selected{% endif %}>{{ c.anio }}</option>{% endfor %}</select></div>
+        <div class="col-md-3"><label class="form-label">Docente</label><select name="docente" class="form-select"><option value="">Sin asignar</option>{% for d in docentes %}<option value="{{ d.id }}">{{ d.apellido }}, {{ d.nombre }}</option>{% endfor %}</select></div>
+        <div class="col-12 d-flex gap-2">
+            <a href="{% url 'bedelia:dashboard' %}" class="btn btn-secondary"><i class="fa-solid fa-arrow-left"></i> Volver</a>
+            {% if curso_edicion %}<a href="{% url 'bedelia:wizard_curso' %}" class="btn btn-outline-secondary">Cancelar</a>{% endif %}
+            <button class="btn btn-success">{% if curso_edicion %}Guardar cambios{% else %}Crear curso{% endif %}</button>
+        </div>
+    </form>
+</div></div>
+<table class="table table-hover bg-white"><thead><tr><th>Curso</th><th>Comision</th><th>Ciclo</th><th>Estado</th><th class="text-end">Acciones</th></tr></thead><tbody>{% for c in cursos %}<tr><td>{{ c.espacio.nombre }}</td><td>{{ c.comision.nombre }}</td><td>{{ c.ciclo.anio }}</td><td>{% if c.activo %}Activo{% else %}Inactivo{% endif %}</td><td class="text-end"><a href="{% url 'bedelia:editar_curso' c.id %}" class="btn btn-sm btn-outline-primary"><i class="fa-solid fa-pen"></i></a><form method="post" action="{% url 'bedelia:eliminar_curso' c.id %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm btn-outline-danger" onclick="return confirm('Desactivar este curso?')"><i class="fa-solid fa-trash"></i></button></form></td></tr>{% empty %}<tr><td colspan="5">Sin cursos.</td></tr>{% endfor %}</tbody></table>
+{% endblock %}

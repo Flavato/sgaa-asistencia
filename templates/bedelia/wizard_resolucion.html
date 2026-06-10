@@ -1,0 +1,18 @@
+{% extends 'bedelia/base_bedelia.html' %}
+{% block titulo %}Resoluciones{% endblock %}
+{% block encabezado %}Resoluciones{% endblock %}
+{% block contenido %}
+<div class="card border-0 shadow-sm mb-4"><div class="card-body">
+    <form method="post" class="row g-3">{% csrf_token %}
+        <div class="col-md-5"><label class="form-label">Carrera</label><select name="carrera" class="form-select" required>{% for c in carreras %}<option value="{{ c.id }}" {% if resolucion and resolucion.carrera_id == c.id %}selected{% endif %}>{{ c.nombre }}</option>{% endfor %}</select></div>
+        <div class="col-md-4"><label class="form-label">Numero</label><input name="numero" class="form-control" value="{{ resolucion.numero|default:'' }}" required></div>
+        <div class="col-md-3"><label class="form-label">Fecha</label><input type="date" name="fecha" class="form-control" value="{{ resolucion.fecha|date:'Y-m-d' }}" required></div>
+        <div class="col-12 d-flex gap-2">
+            <a href="{% url 'bedelia:dashboard' %}" class="btn btn-secondary"><i class="fa-solid fa-arrow-left"></i> Volver</a>
+            {% if resolucion %}<a href="{% url 'bedelia:wizard_resolucion' %}" class="btn btn-outline-secondary">Cancelar</a>{% endif %}
+            <button class="btn btn-warning">{% if resolucion %}Guardar cambios{% else %}Crear resolucion{% endif %}</button>
+        </div>
+    </form>
+</div></div>
+<table class="table table-hover bg-white"><thead><tr><th>Numero</th><th>Carrera</th><th>Fecha</th><th>Estado</th><th class="text-end">Acciones</th></tr></thead><tbody>{% for r in resoluciones %}<tr><td>{{ r.numero }}</td><td>{{ r.carrera.nombre }}</td><td>{{ r.fecha }}</td><td>{% if r.activa %}Activa{% else %}Inactiva{% endif %}</td><td class="text-end"><a href="{% url 'bedelia:editar_resolucion' r.id %}" class="btn btn-sm btn-outline-primary"><i class="fa-solid fa-pen"></i></a><form method="post" action="{% url 'bedelia:eliminar_resolucion' r.id %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm btn-outline-danger" onclick="return confirm('Desactivar esta resolucion?')"><i class="fa-solid fa-trash"></i></button></form></td></tr>{% empty %}<tr><td colspan="5">Sin resoluciones.</td></tr>{% endfor %}</tbody></table>
+{% endblock %}

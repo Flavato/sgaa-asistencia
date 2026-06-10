@@ -1,0 +1,16 @@
+{% extends 'alumno/base_alumno.html' %}
+{% block titulo %}Justificar{% endblock %}
+{% block contenido %}
+<div class="card border-0 shadow-sm"><div class="card-body">
+    <h4>{% if justificacion %}Modificar justificacion{% else %}Justificar ausencia{% endif %}</h4>
+    <p>{{ registro.sesion.clase.curso }} - {{ registro.sesion.clase.fecha }}</p>
+    <form method="post" enctype="multipart/form-data">{% csrf_token %}
+        <div class="mb-3"><label class="form-label">Motivo</label><textarea name="motivo" class="form-control" rows="4" required>{{ justificacion.motivo|default:'' }}</textarea></div>
+        <div class="mb-3"><label class="form-label">Archivo</label><input type="file" name="archivo" class="form-control">{% if justificacion.archivo %}<small class="text-muted">Ya hay un archivo cargado. Subi otro solo si queres reemplazarlo.</small>{% endif %}</div>
+        <div class="d-flex gap-2">
+            <a href="{% url 'asistencia:dashboard_alumno' %}" class="btn btn-secondary"><i class="fa-solid fa-arrow-left"></i> Volver</a>
+            <button class="btn btn-warning">{% if justificacion %}Guardar cambios{% else %}Enviar{% endif %}</button>
+        </div>
+    </form>
+</div></div>
+{% endblock %}

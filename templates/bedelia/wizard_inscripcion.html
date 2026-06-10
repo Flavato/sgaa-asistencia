@@ -1,0 +1,22 @@
+{% extends 'bedelia/base_bedelia.html' %}
+{% block titulo %}Inscripciones{% endblock %}
+{% block encabezado %}Inscripciones{% endblock %}
+{% block contenido %}
+<div class="card border-0 shadow-sm mb-4"><div class="card-body">
+    <form method="post">{% csrf_token %}
+        <div class="mb-3"><label class="form-label">Alumno</label><select name="alumno" class="form-select" required>{% for a in alumnos %}<option value="{{ a.id }}" {% if inscripcion_edicion and inscripcion_edicion.alumno_id == a.id %}selected{% endif %}>{{ a.apellido }}, {{ a.nombre }}</option>{% endfor %}</select></div>
+        {% if inscripcion_edicion %}
+            <div class="mb-3"><label class="form-label">Curso</label><select name="curso" class="form-select" required>{% for c in cursos %}<option value="{{ c.id }}" {% if inscripcion_edicion.curso_id == c.id %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></div>
+        {% else %}
+            <div class="mb-3"><label class="form-label">Cursos</label>{% for c in cursos %}<div class="form-check"><input class="form-check-input" type="checkbox" name="cursos" value="{{ c.id }}" id="curso_{{ c.id }}"><label class="form-check-label" for="curso_{{ c.id }}">{{ c }}</label></div>{% endfor %}</div>
+        {% endif %}
+        <div class="mb-3"><label class="form-label">Estado</label><select name="estado" class="form-select"><option value="REGULAR" {% if inscripcion_edicion.estado == 'REGULAR' %}selected{% endif %}>Regular</option><option value="BAJA" {% if inscripcion_edicion.estado == 'BAJA' %}selected{% endif %}>Baja</option><option value="FINALIZADA" {% if inscripcion_edicion.estado == 'FINALIZADA' %}selected{% endif %}>Finalizada</option></select></div>
+        <div class="d-flex gap-2">
+            <a href="{% url 'bedelia:dashboard' %}" class="btn btn-secondary"><i class="fa-solid fa-arrow-left"></i> Volver</a>
+            {% if inscripcion_edicion %}<a href="{% url 'bedelia:wizard_inscripcion' %}" class="btn btn-outline-secondary">Cancelar</a>{% endif %}
+            <button class="btn btn-danger">{% if inscripcion_edicion %}Guardar cambios{% else %}Inscribir{% endif %}</button>
+        </div>
+    </form>
+</div></div>
+<table class="table table-hover bg-white"><thead><tr><th>Alumno</th><th>Curso</th><th>Fecha</th><th>Estado</th><th class="text-end">Acciones</th></tr></thead><tbody>{% for i in inscripciones %}<tr><td>{{ i.alumno }}</td><td>{{ i.curso }}</td><td>{{ i.fecha }}</td><td>{{ i.get_estado_display }}</td><td class="text-end"><a href="{% url 'bedelia:editar_inscripcion' i.id %}" class="btn btn-sm btn-outline-primary"><i class="fa-solid fa-pen"></i></a><form method="post" action="{% url 'bedelia:eliminar_inscripcion' i.id %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm btn-outline-danger" onclick="return confirm('Eliminar esta inscripcion?')"><i class="fa-solid fa-trash"></i></button></form></td></tr>{% empty %}<tr><td colspan="5">Sin inscripciones.</td></tr>{% endfor %}</tbody></table>
+{% endblock %}

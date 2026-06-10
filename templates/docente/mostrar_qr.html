@@ -1,0 +1,76 @@
+{% extends 'docente/base_docente.html' %}
+{% block titulo %}Token de asistencia{% endblock %}
+{% block contenido %}
+<div class="card border-0 shadow-sm text-center"><div class="card-body">
+    <h4>{{ sesion.clase.curso }}</h4>
+    <p class="text-muted">{{ sesion.clase.fecha }} - {{ sesion.clase.tema }}</p>
+
+    <div class="row justify-content-center align-items-center g-4 my-3">
+        <div class="col-md-4">
+            <div id="qr-token" class="d-inline-block p-3 bg-white border rounded"></div>
+        </div>
+        <div class="col-md-5">
+            <p class="text-muted mb-1">Token dinamico</p>
+            <div id="token-text" class="display-3 fw-bold">{{ token_actual }}</div>
+            <p class="mb-1">Cambia en <strong id="token-countdown">{{ segundos_renovacion }}</strong> segundos</p>
+            <p class="text-muted small mb-0">Si un alumno escanea justo en el cambio, el token anterior sigue teniendo una breve tolerancia.</p>
+        </div>
+    </div>
+
+    <p>Presentes: <span id="presentes-count">{{ presentes }}</span> / <span id="total-count">{{ total }}</span></p>
+    <a href="{% url 'asistencia:planilla_asistencia' sesion.clase.id %}" class="btn btn-warning">Cargar planilla</a>
+    <a href="{% url 'asistencia:dashboard_docente' %}" class="btn btn-secondary">Volver</a>
+</div></div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<script>
+    const tokenUrl = "{% url 'asistencia:token_sesion' sesion.id %}";
+    const tokenText = document.getElementById("token-text");
+    const countdown = document.getElementById("token-countdown");
+    const presentesCount = document.getElementById("presentes-count");
+    const totalCount = document.getElementById("total-count");
+    const qrContainer = document.getElementById("qr-token");
+    let secondsToRefresh = Number(countdown.textContent) || 30;
+    let qr = null;
+
+    function renderQr(token) {
+        if (typeof QRCode === "undefined") {
+            qrContainer.innerHTML = '<div class="alert alert-warning mb-0">No se pudo cargar el QR visual. Usar el token mostrado.</div>';
+            return;
+        }
+        qrContainer.innerHTML = "";
+        qr = new QRCode(qrContainer, {
+            text: token,
+            width: 220,
+            height: 220,
+            colorDark: "#111827",
+            colorLight: "#ffffff",
+            correctLevel: QRCode.CorrectLevel.M
+        });
+    }
+
+    async function refreshToken() {
+        const response = await fetch(tokenUrl, {headers: {"X-Requested-With": "XMLHttpRequest"}});
+        if (!response.ok) return;
+        const data = await response.json();
+        tokenText.textContent = data.token;
+        presentesCount.textContent = data.presentes;
+        totalCount.textContent = data.total;
+        secondsToRefresh = data.seconds_to_refresh || 30;
+        countdown.textContent = secondsToRefresh;
+        renderQr(data.token);
+    }
+
+    renderQr(tokenText.textContent.trim());
+    setInterval(() => {
+        secondsToRefresh -= 1;
+        if (secondsToRefresh <= 0) {
+            refreshToken();
+        } else {
+            countdown.textContent = secondsToRefresh;
+        }
+    }, 1000);
+</script>
+{% endblock %}

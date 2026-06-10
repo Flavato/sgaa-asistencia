@@ -1,0 +1,33 @@
+<h1>Panel de Control - Bedelía</h1>
+<p>Listado de clases cargadas por docentes que requieren validación institucional.</p>
+
+<table border="1" cellpadding="8" style="border-collapse: collapse; width: 100%;">
+    <thead>
+        <tr style="background-color: #f2f2f2;">
+            <th>Curso / Espacio</th>
+            <th>Docente</th>
+            <th>Fecha Clase</th>
+            <th>Estado Actual</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for clase in clases %}
+        <tr>
+            <td><strong>{{ clase.curso }}</strong></td>
+            <!-- Corregido: cambiamos 'dictada_por' por 'docente' -->
+            <td>{{ clase.docente.get_full_name|default:clase.docente.email }}</td>
+            <!-- Corregido: cambiamos 'fecha_clase' por 'fecha' -->
+            <td>{{ clase.fecha }}</td>
+            <td><span style="color: orange;">{{ clase.get_estado_display }}</span></td>
+            <td>
+                <a href="{% url 'bedelia:revisar_clase' clase.id %}">🔍 Revisar / Validar</a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="5">¡Excelente! No quedan clases pendientes de revisión.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>

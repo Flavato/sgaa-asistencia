@@ -1,0 +1,31 @@
+{% extends 'bedelia/base_bedelia.html' %}
+
+{% block titulo %}Revisar clase{% endblock %}
+{% block encabezado %}Revision de clase{% endblock %}
+
+{% block contenido %}
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <h4>{{ clase.curso }}</h4>
+        <p class="text-muted">{{ clase.fecha }} {{ clase.hora_inicio }} - {{ clase.hora_fin }}</p>
+        <p><strong>Tema:</strong> {{ clase.tema }}</p>
+        <form method="post">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label class="form-label">Resultado</label>
+                <select name="estado" class="form-select" required>
+                    <option value="APROBADA">Aprobada</option>
+                    <option value="OBSERVADA">Observada</option>
+                    <option value="RECHAZADA">Rechazada</option>
+                </select>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Observacion</label>
+                <textarea name="observacion" class="form-control" rows="4"></textarea>
+            </div>
+            <button class="btn btn-primary">Guardar revision</button>
+            <a href="{% url 'bedelia:clases_docentes' %}" class="btn btn-secondary">Volver</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

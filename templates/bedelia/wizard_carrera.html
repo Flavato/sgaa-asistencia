@@ -1,0 +1,19 @@
+{% extends 'bedelia/base_bedelia.html' %}
+{% block titulo %}Carreras{% endblock %}
+{% block encabezado %}Carreras{% endblock %}
+{% block contenido %}
+<div class="card border-0 shadow-sm mb-4"><div class="card-body">
+    <form method="post" class="row g-3">{% csrf_token %}
+        <div class="col-md-4"><label class="form-label">Institucion</label><select name="institucion" class="form-select" required>{% for i in instituciones %}<option value="{{ i.id }}" {% if carrera and carrera.institucion_id == i.id %}selected{% endif %}>{{ i.nombre }}</option>{% endfor %}</select></div>
+        <div class="col-md-4"><label class="form-label">Nombre</label><input name="nombre" class="form-control" value="{{ carrera.nombre|default:'' }}" required></div>
+        <div class="col-md-3"><label class="form-label">Titulo</label><input name="titulo" class="form-control" value="{{ carrera.titulo|default:'' }}" required></div>
+        <div class="col-md-1"><label class="form-label">Anios</label><input type="number" name="duracion_anios" class="form-control" value="{{ carrera.duracion_anios|default:3 }}"></div>
+        <div class="col-12 d-flex gap-2">
+            <a href="{% url 'bedelia:dashboard' %}" class="btn btn-secondary"><i class="fa-solid fa-arrow-left"></i> Volver</a>
+            {% if carrera %}<a href="{% url 'bedelia:wizard_carrera' %}" class="btn btn-outline-secondary">Cancelar</a>{% endif %}
+            <button class="btn btn-success">{% if carrera %}Guardar cambios{% else %}Crear carrera{% endif %}</button>
+        </div>
+    </form>
+</div></div>
+<table class="table table-hover bg-white"><thead><tr><th>Carrera</th><th>Institucion</th><th>Titulo</th><th>Duracion</th><th>Estado</th><th class="text-end">Acciones</th></tr></thead><tbody>{% for c in carreras %}<tr><td>{{ c.nombre }}</td><td>{{ c.institucion.nombre }}</td><td>{{ c.titulo }}</td><td>{{ c.duracion_anios }}</td><td>{% if c.vigente %}Vigente{% else %}Inactiva{% endif %}</td><td class="text-end"><a href="{% url 'bedelia:editar_carrera' c.id %}" class="btn btn-sm btn-outline-primary"><i class="fa-solid fa-pen"></i></a><form method="post" action="{% url 'bedelia:eliminar_carrera' c.id %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm btn-outline-danger" onclick="return confirm('Desactivar esta carrera?')"><i class="fa-solid fa-trash"></i></button></form></td></tr>{% empty %}<tr><td colspan="6">Sin carreras.</td></tr>{% endfor %}</tbody></table>
+{% endblock %}

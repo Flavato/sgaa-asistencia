@@ -1,0 +1,21 @@
+{% extends 'bedelia/base_bedelia.html' %}
+{% block titulo %}Materias{% endblock %}
+{% block encabezado %}Materias{% endblock %}
+{% block contenido %}
+<div class="card border-0 shadow-sm mb-4"><div class="card-body">
+    <form method="post" class="row g-3">{% csrf_token %}
+        <div class="col-md-4"><label class="form-label">Resolucion</label><select name="resolucion" class="form-select" required>{% for r in resoluciones %}<option value="{{ r.id }}" {% if materia and materia.resolucion_id == r.id %}selected{% endif %}>{{ r.numero }} - {{ r.carrera.nombre }}</option>{% endfor %}</select></div>
+        <div class="col-md-4"><label class="form-label">Nombre</label><input name="nombre" class="form-control" value="{{ materia.nombre|default:'' }}" required></div>
+        <div class="col-md-2"><label class="form-label">Tipo</label><select name="tipo" class="form-select"><option value="ASIGNATURA" {% if materia.tipo == 'ASIGNATURA' %}selected{% endif %}>Asignatura</option><option value="MODULO" {% if materia.tipo == 'MODULO' %}selected{% endif %}>Modulo</option><option value="TALLER" {% if materia.tipo == 'TALLER' %}selected{% endif %}>Taller</option><option value="SEMINARIO" {% if materia.tipo == 'SEMINARIO' %}selected{% endif %}>Seminario</option><option value="PRACTICA" {% if materia.tipo == 'PRACTICA' %}selected{% endif %}>Practica</option></select></div>
+        <div class="col-md-1"><label class="form-label">Anio</label><input type="number" name="anio" class="form-control" value="{{ materia.anio|default:1 }}"></div>
+        <div class="col-md-1"><label class="form-label">Orden</label><input type="number" name="orden" class="form-control" value="{{ materia.orden|default:1 }}"></div>
+        <div class="col-md-2"><label class="form-label">Horas</label><input type="number" name="horas_catedra" class="form-control" value="{{ materia.horas_catedra|default:0 }}"></div>
+        <div class="col-12 d-flex gap-2">
+            <a href="{% url 'bedelia:dashboard' %}" class="btn btn-secondary"><i class="fa-solid fa-arrow-left"></i> Volver</a>
+            {% if materia %}<a href="{% url 'bedelia:wizard_materias' %}" class="btn btn-outline-secondary">Cancelar</a>{% endif %}
+            <button class="btn btn-info text-white">{% if materia %}Guardar cambios{% else %}Crear materia{% endif %}</button>
+        </div>
+    </form>
+</div></div>
+<table class="table table-hover bg-white"><thead><tr><th>Materia</th><th>Anio</th><th>Tipo</th><th>Resolucion</th><th class="text-end">Acciones</th></tr></thead><tbody>{% for m in materias %}<tr><td>{{ m.nombre }}</td><td>{{ m.anio }}</td><td>{{ m.get_tipo_display }}</td><td>{{ m.resolucion.numero }}</td><td class="text-end"><a href="{% url 'bedelia:editar_materia' m.id %}" class="btn btn-sm btn-outline-primary"><i class="fa-solid fa-pen"></i></a><form method="post" action="{% url 'bedelia:eliminar_materia' m.id %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm btn-outline-danger" onclick="return confirm('Eliminar esta materia?')"><i class="fa-solid fa-trash"></i></button></form></td></tr>{% empty %}<tr><td colspan="5">Sin materias.</td></tr>{% endfor %}</tbody></table>
+{% endblock %}

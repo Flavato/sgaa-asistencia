@@ -1,0 +1,60 @@
+{% extends 'bedelia/base_bedelia.html' %}
+
+{% block titulo %}Panel Bedelia{% endblock %}
+{% block encabezado %}Panel de gestion academica{% endblock %}
+
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold text-dark">Panel de Bedelia</h3>
+        <p class="text-muted mb-0">Configure la institucion y controle la actividad docente.</p>
+    </div>
+</div>
+
+<h5 class="text-uppercase text-muted mb-3 fw-bold">
+    <i class="fa-solid fa-layer-group me-2"></i>Estructura academica
+</h5>
+<div class="row g-3 mb-4">
+    <div class="col-md-3"><div class="card border-0 shadow-sm h-100"><div class="card-body text-center py-4"><i class="fa-solid fa-school fa-2x text-primary mb-3"></i><h6>Institucion</h6><span class="badge bg-success mb-2">{{ total_instituciones }}</span><a href="{% url 'bedelia:wizard_institucion' %}" class="btn btn-outline-primary btn-sm w-100">Gestionar</a></div></div></div>
+    <div class="col-md-3"><div class="card border-0 shadow-sm h-100"><div class="card-body text-center py-4"><i class="fa-solid fa-graduation-cap fa-2x text-success mb-3"></i><h6>Carreras</h6><span class="badge bg-success mb-2">{{ total_carreras }}</span><a href="{% url 'bedelia:wizard_carrera' %}" class="btn btn-outline-success btn-sm w-100">Gestionar</a></div></div></div>
+    <div class="col-md-3"><div class="card border-0 shadow-sm h-100"><div class="card-body text-center py-4"><i class="fa-solid fa-file-lines fa-2x text-warning mb-3"></i><h6>Resoluciones</h6><span class="badge bg-success mb-2">{{ total_resoluciones }}</span><a href="{% url 'bedelia:wizard_resolucion' %}" class="btn btn-outline-warning btn-sm w-100">Gestionar</a></div></div></div>
+    <div class="col-md-3"><div class="card border-0 shadow-sm h-100"><div class="card-body text-center py-4"><i class="fa-solid fa-book-open fa-2x text-info mb-3"></i><h6>Materias</h6><span class="badge bg-success mb-2">{{ total_materias }}</span><a href="{% url 'bedelia:wizard_materias' %}" class="btn btn-outline-info btn-sm w-100">Gestionar</a></div></div></div>
+    <div class="col-md-3"><div class="card border-0 shadow-sm h-100"><div class="card-body text-center py-4"><i class="fa-solid fa-calendar-days fa-2x text-danger mb-3"></i><h6>Ciclos</h6><span class="badge bg-success mb-2">{{ total_ciclos }}</span><a href="{% url 'bedelia:wizard_ciclo' %}" class="btn btn-outline-danger btn-sm w-100">Gestionar</a></div></div></div>
+    <div class="col-md-3"><div class="card border-0 shadow-sm h-100"><div class="card-body text-center py-4"><i class="fa-solid fa-users-between-lines fa-2x mb-3" style="color:#6f42c1;"></i><h6>Comisiones</h6><span class="badge bg-success mb-2">{{ total_comisiones }}</span><a href="{% url 'bedelia:wizard_comision' %}" class="btn btn-outline-dark btn-sm w-100">Gestionar</a></div></div></div>
+    <div class="col-md-3"><div class="card border-0 shadow-sm h-100"><div class="card-body text-center py-4"><i class="fa-solid fa-link fa-2x mb-3" style="color:#20c997;"></i><h6>Cursos</h6><span class="badge bg-success mb-2">{{ total_cursos }}</span><a href="{% url 'bedelia:wizard_curso' %}" class="btn btn-outline-success btn-sm w-100">Gestionar</a></div></div></div>
+    <div class="col-md-3"><div class="card border-0 shadow-sm h-100"><div class="card-body text-center py-4"><i class="fa-solid fa-people-arrows fa-2x mb-3" style="color:#fd7e14;"></i><h6>Personas</h6><span class="badge bg-success mb-2">{{ total_docentes }} docentes | {{ total_alumnos }} alumnos</span><a href="{% url 'bedelia:wizard_persona' %}" class="btn btn-outline-warning btn-sm w-100">Gestionar</a></div></div></div>
+    <div class="col-md-3"><div class="card border-0 shadow-sm h-100"><div class="card-body text-center py-4"><i class="fa-solid fa-user-check fa-2x mb-3" style="color:#e91e63;"></i><h6>Inscripciones</h6><span class="badge bg-success mb-2">{{ total_inscripciones }}</span><a href="{% url 'bedelia:wizard_inscripcion' %}" class="btn btn-outline-danger btn-sm w-100">Gestionar</a></div></div></div>
+</div>
+
+<h5 class="text-uppercase text-muted mb-3 fw-bold">
+    <i class="fa-solid fa-clipboard-check me-2"></i>Actividad de hoy
+</h5>
+<div class="row g-3 mb-4">
+    <div class="col-md-3"><div class="card border-0 shadow-sm bg-primary text-white"><div class="card-body text-center"><h2>{{ clases_hoy }}</h2><small>Clases</small></div></div></div>
+    <div class="col-md-3"><div class="card border-0 shadow-sm bg-success text-white"><div class="card-body text-center"><h2>{{ presentes_hoy }}</h2><small>Presentes</small></div></div></div>
+    <div class="col-md-3"><div class="card border-0 shadow-sm bg-warning text-dark"><div class="card-body text-center"><h2>{{ tardanzas_hoy }}</h2><small>Tardanzas</small></div></div></div>
+    <div class="col-md-3"><div class="card border-0 shadow-sm bg-danger text-white"><div class="card-body text-center"><h2>{{ ausentes_hoy }}</h2><small>Ausentes</small></div></div></div>
+</div>
+
+<h5 class="text-uppercase text-muted mb-3 fw-bold">Clases pendientes de revision</h5>
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead><tr><th>Fecha</th><th>Curso</th><th>Docente</th><th>Estado</th><th></th></tr></thead>
+            <tbody>
+            {% for clase in clases_pendientes %}
+                <tr>
+                    <td>{{ clase.fecha }}</td>
+                    <td>{{ clase.curso }}</td>
+                    <td>{{ clase.docente }}</td>
+                    <td>{{ clase.get_estado_display }}</td>
+                    <td><a href="{% url 'bedelia:revisar_clase' clase.id %}" class="btn btn-sm btn-primary">Revisar</a></td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="5" class="text-muted">No hay clases pendientes.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

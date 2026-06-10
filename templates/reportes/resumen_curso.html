@@ -1,0 +1,34 @@
+{% extends base_template %}
+{% block titulo %}Resumen del curso{% endblock %}
+{% block encabezado %}Resumen del curso{% endblock %}
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h4 class="mb-1">{{ resumen.curso }}</h4>
+        <p class="text-muted mb-0">Clases dictadas: {{ resumen.clases_dictadas }} | Validadas: {{ resumen.clases_validadas }} | En revision: {{ resumen.clases_pendientes_revision }} | Observadas: {{ resumen.clases_observadas }}</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'reportes:lista_cursos' %}" class="btn btn-secondary"><i class="fa-solid fa-arrow-left"></i> Volver</a>
+        <a href="{% url 'reportes:exportar_planilla_curso' resumen.curso.id %}" class="btn btn-success"><i class="fa-solid fa-file-excel"></i> Planilla</a>
+    </div>
+</div>
+<table class="table table-hover bg-white">
+    <thead><tr><th>Alumno</th><th>Presentes</th><th>Tardanzas</th><th>Retiros</th><th>Justificadas</th><th>Ausentes</th><th>% Asistencia</th><th>Condicion</th></tr></thead>
+    <tbody>
+    {% for item in resumen.alumnos %}
+        <tr>
+            <td>{{ item.alumno.apellido }}, {{ item.alumno.nombre }}</td>
+            <td>{{ item.presentes }}</td>
+            <td>{{ item.tardanzas }}</td>
+            <td>{{ item.retiros }}</td>
+            <td>{{ item.justificadas }}</td>
+            <td>{{ item.ausentes }}</td>
+            <td>{{ item.porcentaje }}%</td>
+            <td>{{ item.condicion_sugerida }}</td>
+        </tr>
+    {% empty %}
+        <tr><td colspan="8">Sin alumnos.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
