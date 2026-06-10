@@ -18,7 +18,7 @@ class Institucion(models.Model):
     activa = models.BooleanField(default=True)
 
     class Meta:
-        verbose_name = "Institucion"
+        verbose_name = "Institución"
         verbose_name_plural = "Instituciones"
 
     def __str__(self):
@@ -55,7 +55,7 @@ class Resolucion(models.Model):
     activa = models.BooleanField(default=True)
 
     class Meta:
-        verbose_name = "Resolucion"
+        verbose_name = "Resolución"
         verbose_name_plural = "Resoluciones"
 
     def __str__(self):
@@ -96,7 +96,7 @@ class EspacioCurricular(models.Model):
 
 class Comision(models.Model):
     class Turno(models.TextChoices):
-        MANIANA = "MANIANA", "Maniana"
+        MANIANA = "MANIANA", "Mañana"
         TARDE = "TARDE", "Tarde"
         NOCHE = "NOCHE", "Noche"
 
@@ -106,7 +106,7 @@ class Comision(models.Model):
     activa = models.BooleanField(default=True)
 
     class Meta:
-        verbose_name = "Comision"
+        verbose_name = "Comisión"
         verbose_name_plural = "Comisiones"
 
     def __str__(self):

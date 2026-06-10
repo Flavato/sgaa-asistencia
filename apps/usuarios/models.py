@@ -98,6 +98,22 @@ class Persona(AbstractBaseUser, PermissionsMixin):
         roles = self.persona_roles.filter(activo=True).select_related("rol")
         return ", ".join(pr.rol.get_nombre_display() for pr in roles) or "Sin rol"
 
+    @property
+    def es_docente(self):
+        return self.tiene_rol(RolNombre.DOCENTE)
+
+    @property
+    def es_alumno(self):
+        return self.tiene_rol(RolNombre.ALUMNO)
+
+    @property
+    def identificador_label(self):
+        if self.es_docente:
+            return "Legajo docente"
+        if self.es_alumno:
+            return "Matrícula"
+        return "Legajo interno"
+
 
 class PersonaRol(models.Model):
     persona = models.ForeignKey(

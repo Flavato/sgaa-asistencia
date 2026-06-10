@@ -4,16 +4,16 @@
 {% block contenido %}
 <div class="card border-0 shadow-sm mb-4"><div class="card-body">
     <form method="post" class="row g-3">{% csrf_token %}
-        <div class="col-md-3"><label class="form-label">Anio</label><input type="number" name="año" class="form-control" value="{{ ciclo.anio|default:'' }}" required></div>
-        <div class="col-md-3"><label class="form-label">Inicio</label><input type="date" name="fecha_inicio" class="form-control" value="{{ ciclo.fecha_inicio|date:'Y-m-d' }}" required></div>
-        <div class="col-md-3"><label class="form-label">Fin</label><input type="date" name="fecha_fin" class="form-control" value="{{ ciclo.fecha_fin|date:'Y-m-d' }}" required></div>
+        <div class="col-md-3"><label class="form-label">Año</label><input type="number" name="anio" class="form-control" value="{{ ciclo.anio|default:'' }}" required></div>
+        <div class="col-md-3"><label class="form-label">Fecha de inicio</label><input type="date" name="fecha_inicio" class="form-control" value="{{ ciclo.fecha_inicio|date:'Y-m-d' }}" required></div>
+        <div class="col-md-3"><label class="form-label">Fecha de finalización</label><input type="date" name="fecha_fin" class="form-control" value="{{ ciclo.fecha_fin|date:'Y-m-d' }}" required></div>
         <div class="col-md-3 d-flex align-items-end"><div class="form-check"><input class="form-check-input" type="checkbox" name="activo" id="activo" {% if not ciclo or ciclo.activo %}checked{% endif %}><label class="form-check-label" for="activo">Activo</label></div></div>
         <div class="col-12 d-flex gap-2">
             <a href="{% url 'bedelia:dashboard' %}" class="btn btn-secondary"><i class="fa-solid fa-arrow-left"></i> Volver</a>
             {% if ciclo %}<a href="{% url 'bedelia:wizard_ciclo' %}" class="btn btn-outline-secondary">Cancelar</a>{% endif %}
-            <button class="btn btn-danger">{% if ciclo %}Guardar cambios{% else %}Crear ciclo{% endif %}</button>
+            <button class="btn btn-danger">{% if ciclo %}Guardar cambios{% else %}Crear ciclo lectivo{% endif %}</button>
         </div>
     </form>
 </div></div>
-<table class="table table-hover bg-white"><thead><tr><th>Anio</th><th>Inicio</th><th>Fin</th><th>Activo</th><th class="text-end">Acciones</th></tr></thead><tbody>{% for c in ciclos %}<tr><td>{{ c.anio }}</td><td>{{ c.fecha_inicio }}</td><td>{{ c.fecha_fin }}</td><td>{% if c.activo %}Si{% else %}No{% endif %}</td><td class="text-end"><a href="{% url 'bedelia:editar_ciclo' c.id %}" class="btn btn-sm btn-outline-primary"><i class="fa-solid fa-pen"></i></a><form method="post" action="{% url 'bedelia:eliminar_ciclo' c.id %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm btn-outline-danger" onclick="return confirm('Desactivar este ciclo?')"><i class="fa-solid fa-trash"></i></button></form></td></tr>{% empty %}<tr><td colspan="5">Sin ciclos.</td></tr>{% endfor %}</tbody></table>
+<table class="table table-hover bg-white"><thead><tr><th>Año</th><th>Inicio</th><th>Finalización</th><th>Activo</th><th class="text-end">Acciones</th></tr></thead><tbody>{% for c in ciclos %}<tr><td>{{ c.anio }}</td><td>{{ c.fecha_inicio }}</td><td>{{ c.fecha_fin }}</td><td>{% if c.activo %}Sí{% else %}No{% endif %}</td><td class="text-end"><a href="{% url 'bedelia:editar_ciclo' c.id %}" class="btn btn-sm btn-outline-primary"><i class="fa-solid fa-pen"></i></a><form method="post" action="{% url 'bedelia:eliminar_ciclo' c.id %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm btn-outline-danger" onclick="return confirm('Desactivar este ciclo?')"><i class="fa-solid fa-trash"></i></button></form></td></tr>{% empty %}<tr><td colspan="5">Sin ciclos.</td></tr>{% endfor %}</tbody></table>
 {% endblock %}

@@ -49,6 +49,8 @@ def iniciar_clase(request, curso_id):
         for inscripcion in Inscripcion.objects.filter(curso=curso, estado=Inscripcion.Estado.REGULAR):
             RegistroAsistencia.objects.get_or_create(sesion=sesion, alumno=inscripcion.alumno)
         messages.success(request, "Clase iniciada. El token dinamico ya esta disponible.")
+        if request.POST.get("modo") == "manual":
+            return redirect("asistencia:planilla_asistencia", clase_id=clase.id)
         return redirect("asistencia:mostrar_qr", sesion_id=sesion.id)
 
     clases = Clase.objects.filter(curso=curso).order_by("-fecha", "-hora_inicio")

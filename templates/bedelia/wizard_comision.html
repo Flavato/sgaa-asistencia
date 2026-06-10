@@ -4,15 +4,15 @@
 {% block contenido %}
 <div class="card border-0 shadow-sm mb-4"><div class="card-body">
     <form method="post" class="row g-3">{% csrf_token %}
-        <div class="col-md-4"><label class="form-label">Nombre</label><input name="nombre" class="form-control" value="{{ comision.nombre|default:'' }}" required></div>
-        <div class="col-md-4"><label class="form-label">Turno</label><select name="turno" class="form-select"><option value="MANIANA" {% if comision.turno == 'MANIANA' %}selected{% endif %}>Maniana</option><option value="TARDE" {% if comision.turno == 'TARDE' %}selected{% endif %}>Tarde</option><option value="NOCHE" {% if comision.turno == 'NOCHE' %}selected{% endif %}>Noche</option></select></div>
+        <div class="col-md-4"><label class="form-label">Nombre de la comisión</label><input name="nombre" class="form-control" value="{{ comision.nombre|default:'' }}" required></div>
+        <div class="col-md-4"><label class="form-label">Turno</label><select name="turno" class="form-select"><option value="MANIANA" {% if comision.turno == 'MANIANA' %}selected{% endif %}>Mañana</option><option value="TARDE" {% if comision.turno == 'TARDE' %}selected{% endif %}>Tarde</option><option value="NOCHE" {% if comision.turno == 'NOCHE' %}selected{% endif %}>Noche</option></select></div>
         <div class="col-md-4"><label class="form-label">Aula</label><input name="aula" class="form-control" value="{{ comision.aula|default:'' }}"></div>
         <div class="col-12 d-flex gap-2">
             <a href="{% url 'bedelia:dashboard' %}" class="btn btn-secondary"><i class="fa-solid fa-arrow-left"></i> Volver</a>
             {% if comision %}<a href="{% url 'bedelia:wizard_comision' %}" class="btn btn-outline-secondary">Cancelar</a>{% endif %}
-            <button class="btn btn-dark">{% if comision %}Guardar cambios{% else %}Crear comision{% endif %}</button>
+            <button class="btn btn-dark">{% if comision %}Guardar cambios{% else %}Crear comisión{% endif %}</button>
         </div>
     </form>
 </div></div>
-<table class="table table-hover bg-white"><thead><tr><th>Nombre</th><th>Turno</th><th>Aula</th><th>Estado</th><th class="text-end">Acciones</th></tr></thead><tbody>{% for c in comisiones %}<tr><td>{{ c.nombre }}</td><td>{{ c.get_turno_display }}</td><td>{{ c.aula }}</td><td>{% if c.activa %}Activa{% else %}Inactiva{% endif %}</td><td class="text-end"><a href="{% url 'bedelia:editar_comision' c.id %}" class="btn btn-sm btn-outline-primary"><i class="fa-solid fa-pen"></i></a><form method="post" action="{% url 'bedelia:eliminar_comision' c.id %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm btn-outline-danger" onclick="return confirm('Desactivar esta comision?')"><i class="fa-solid fa-trash"></i></button></form></td></tr>{% empty %}<tr><td colspan="5">Sin comisiones.</td></tr>{% endfor %}</tbody></table>
+<table class="table table-hover bg-white"><thead><tr><th>Nombre</th><th>Turno</th><th>Aula</th><th>Estado</th><th class="text-end">Acciones</th></tr></thead><tbody>{% for c in comisiones %}<tr><td>{{ c.nombre }}</td><td>{{ c.get_turno_display }}</td><td>{{ c.aula }}</td><td>{% if c.activa %}Activa{% else %}Inactiva{% endif %}</td><td class="text-end"><a href="{% url 'bedelia:editar_comision' c.id %}" class="btn btn-sm btn-outline-primary"><i class="fa-solid fa-pen"></i></a><form method="post" action="{% url 'bedelia:eliminar_comision' c.id %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm btn-outline-danger" onclick="return confirm('Desactivar esta comisión?')"><i class="fa-solid fa-trash"></i></button></form></td></tr>{% empty %}<tr><td colspan="5">Sin comisiones.</td></tr>{% endfor %}</tbody></table>
 {% endblock %}

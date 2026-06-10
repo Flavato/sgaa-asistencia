@@ -8,10 +8,15 @@
         <div class="col-md-2"><label class="form-label">Apellido</label><input name="apellido" class="form-control" value="{{ persona_edicion.apellido|default:'' }}" required></div>
         <div class="col-md-2"><label class="form-label">Nombre</label><input name="nombre" class="form-control" value="{{ persona_edicion.nombre|default:'' }}" required></div>
         <div class="col-md-3"><label class="form-label">Email</label><input type="email" name="email" class="form-control" value="{{ persona_edicion.email|default:'' }}" required></div>
-        <div class="col-md-3"><label class="form-label">Legajo</label><input name="legajo" class="form-control" value="{{ persona_edicion.legajo|default:'' }}"></div>
-        <div class="col-md-3"><label class="form-label">Contrasena</label><input type="password" name="password1" class="form-control" {% if not persona_edicion %}required{% endif %}></div>
-        <div class="col-md-3"><label class="form-label">Repetir contrasena</label><input type="password" name="password2" class="form-control" {% if not persona_edicion %}required{% endif %}></div>
-        <div class="col-md-6"><label class="form-label">Roles</label><br>{% for r in roles_disponibles %}<label class="me-3"><input type="checkbox" name="roles" value="{{ r.nombre }}" {% if r.nombre in roles_edicion %}checked{% endif %}> {{ r.get_nombre_display }}</label>{% endfor %}</div>
+        <div class="col-md-3"><label id="identificador-label" class="form-label">Legajo / Matrícula</label><input name="legajo" class="form-control" value="{{ persona_edicion.legajo|default:'' }}"></div>
+        <div class="col-md-3"><label class="form-label">Contraseña</label><input type="password" name="password1" class="form-control" {% if not persona_edicion %}required{% endif %}></div>
+        <div class="col-md-3"><label class="form-label">Repetir contraseña</label><input type="password" name="password2" class="form-control" {% if not persona_edicion %}required{% endif %}></div>
+        <div class="col-md-6">
+            <label class="form-label">Roles</label><br>
+            {% for r in roles_disponibles %}
+                <label class="me-3"><input type="checkbox" name="roles" value="{{ r.nombre }}" {% if r.nombre in roles_edicion %}checked{% endif %}> {{ r.get_nombre_display }}</label>
+            {% endfor %}
+        </div>
         <div class="col-12 d-flex gap-2">
             <a href="{% url 'bedelia:dashboard' %}" class="btn btn-secondary"><i class="fa-solid fa-arrow-left"></i> Volver</a>
             {% if persona_edicion %}<a href="{% url 'bedelia:wizard_persona' %}" class="btn btn-outline-secondary">Cancelar</a>{% endif %}
@@ -19,5 +24,39 @@
         </div>
     </form>
 </div></div>
-<table class="table table-hover bg-white"><thead><tr><th>Apellido</th><th>Nombre</th><th>Email</th><th>Roles</th><th>Estado</th><th class="text-end">Acciones</th></tr></thead><tbody>{% for p in personas %}<tr><td>{{ p.apellido }}</td><td>{{ p.nombre }}</td><td>{{ p.email }}</td><td>{{ p.get_rol_display }}</td><td>{% if p.is_active %}Activa{% else %}Inactiva{% endif %}</td><td class="text-end"><a href="{% url 'bedelia:editar_persona' p.id %}" class="btn btn-sm btn-outline-primary"><i class="fa-solid fa-pen"></i></a><form method="post" action="{% url 'bedelia:eliminar_persona' p.id %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm btn-outline-danger" onclick="return confirm('Desactivar esta persona?')"><i class="fa-solid fa-trash"></i></button></form></td></tr>{% empty %}<tr><td colspan="6">Sin personas.</td></tr>{% endfor %}</tbody></table>
+<table class="table table-hover bg-white">
+    <thead><tr><th>Apellido</th><th>Nombre</th><th>Email</th><th>Roles</th><th>Identificador</th><th>Estado</th><th class="text-end">Acciones</th></tr></thead>
+    <tbody>{% for p in personas %}
+        <tr>
+            <td>{{ p.apellido }}</td>
+            <td>{{ p.nombre }}</td>
+            <td>{{ p.email }}</td>
+            <td>{{ p.get_rol_display }}</td>
+            <td>{{ p.identificador_label }}: {{ p.legajo|default:"-" }}</td>
+            <td>{% if p.is_active %}Activa{% else %}Inactiva{% endif %}</td>
+            <td class="text-end"><a href="{% url 'bedelia:editar_persona' p.id %}" class="btn btn-sm btn-outline-primary"><i class="fa-solid fa-pen"></i></a><form method="post" action="{% url 'bedelia:eliminar_persona' p.id %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm btn-outline-danger" onclick="return confirm('Desactivar esta persona?')"><i class="fa-solid fa-trash"></i></button></form></td>
+        </tr>
+    {% empty %}
+        <tr><td colspan="7">Sin personas.</td></tr>
+    {% endfor %}</tbody>
+</table>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const label = document.getElementById("identificador-label");
+    const roles = document.querySelectorAll('input[name="roles"]');
+    function updateIdentificadorLabel() {
+        const selected = Array.from(roles).filter((role) => role.checked).map((role) => role.value);
+        if (selected.includes("DOCENTE")) {
+            label.textContent = "Legajo docente";
+        } else if (selected.includes("ALUMNO")) {
+            label.textContent = "Matrícula";
+        } else {
+            label.textContent = "Legajo interno";
+        }
+    }
+    roles.forEach((role) => role.addEventListener("change", updateIdentificadorLabel));
+    updateIdentificadorLabel();
+</script>
 {% endblock %}

@@ -11,8 +11,8 @@ class EmailAuthenticationForm(AuthenticationForm):
     })
 
     password = AuthenticationForm.base_fields["password"]
-    password.label = "Contrasena"
+    password.label = "Contraseña"
     password.widget.attrs.update({
         "class": "form-control",
-        "placeholder": "Contrasena",
+        "placeholder": "Contraseña",
     })
