@@ -2,14 +2,87 @@
 {% block titulo %}Panel Alumno{% endblock %}
 {% block contenido %}
 <h4>Bienvenido/a, {{ user.nombre }}</h4>
+<p class="text-muted">Matrícula: {{ user.legajo|default:"No asignada" }}</p>
+
 <div class="card shadow border-0 mb-4">
     <div class="card-header bg-success text-white"><h5 class="mb-0">Registrar asistencia</h5></div>
     <div class="card-body">
-        <form method="post" action="{% url 'asistencia:registrar_asistencia' %}">{% csrf_token %}
-            <div class="input-group"><input name="token" class="form-control form-control-lg text-center" placeholder="Token" required><button class="btn btn-success">Registrar</button></div>
+        <form id="attendance-form" method="post" action="{% url 'asistencia:registrar_asistencia' %}">{% csrf_token %}
+            <div class="input-group mb-3">
+                <input id="token-input" name="token" class="form-control form-control-lg text-center" placeholder="Token" required>
+                <button class="btn btn-success">Registrar</button>
+            </div>
         </form>
+
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            <button id="start-scanner" type="button" class="btn btn-outline-success"><i class="fa-solid fa-camera"></i> Escanear QR</button>
+            <button id="stop-scanner" type="button" class="btn btn-outline-secondary d-none">Detener cámara</button>
+        </div>
+        <div id="qr-reader" class="border rounded bg-light d-none" style="max-width: 420px;"></div>
+        <div id="scanner-message" class="small text-muted mt-2"></div>
     </div>
 </div>
-<div class="card shadow border-0 mb-4"><div class="card-header bg-primary text-white">Mis cursos</div><div class="card-body">{% for i in inscripciones %}<div class="list-group-item">{{ i.curso }}</div>{% empty %}<p class="text-muted">No estas inscripto en ningun curso.</p>{% endfor %}</div></div>
-<div class="card shadow border-0"><div class="card-header bg-info text-white">Historial</div><div class="card-body p-0"><table class="table mb-0"><thead><tr><th>Fecha</th><th>Materia</th><th>Estado</th><th class="text-end">Acciones</th></tr></thead><tbody>{% for a in asistencias %}<tr><td>{{ a.sesion.clase.fecha }}</td><td>{{ a.sesion.clase.curso.espacio.nombre }}</td><td>{{ a.get_estado_display }}</td><td class="text-end">{% if a.justificacion %}<a href="{% url 'asistencia:justificar_asistencia' a.id %}" class="btn btn-sm btn-outline-primary"><i class="fa-solid fa-pen"></i></a><form method="post" action="{% url 'asistencia:eliminar_justificacion' a.id %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm btn-outline-danger" onclick="return confirm('Eliminar esta justificacion?')"><i class="fa-solid fa-trash"></i></button></form>{% elif a.estado == 'A' %}<a href="{% url 'asistencia:justificar_asistencia' a.id %}" class="btn btn-sm btn-warning">Justificar</a>{% else %}<span class="text-muted">Sin acciones</span>{% endif %}</td></tr>{% empty %}<tr><td colspan="4">Sin asistencias.</td></tr>{% endfor %}</tbody></table></div></div>
+
+<div class="card shadow border-0 mb-4"><div class="card-header bg-primary text-white">Mis cursos</div><div class="card-body">{% for i in inscripciones %}<div class="list-group-item">{{ i.curso }}</div>{% empty %}<p class="text-muted">No estás inscripto en ningún curso.</p>{% endfor %}</div></div>
+<div class="card shadow border-0"><div class="card-header bg-info text-white">Historial</div><div class="card-body p-0"><table class="table mb-0"><thead><tr><th>Fecha</th><th>Materia</th><th>Estado</th><th class="text-end">Acciones</th></tr></thead><tbody>{% for a in asistencias %}<tr><td>{{ a.sesion.clase.fecha }}</td><td>{{ a.sesion.clase.curso.espacio.nombre }}</td><td>{{ a.get_estado_display }}</td><td class="text-end">{% if a.justificacion %}<a href="{% url 'asistencia:justificar_asistencia' a.id %}" class="btn btn-sm btn-outline-primary"><i class="fa-solid fa-pen"></i></a><form method="post" action="{% url 'asistencia:eliminar_justificacion' a.id %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm btn-outline-danger" onclick="return confirm('Eliminar esta justificación?')"><i class="fa-solid fa-trash"></i></button></form>{% elif a.estado == 'A' %}<a href="{% url 'asistencia:justificar_asistencia' a.id %}" class="btn btn-sm btn-warning">Justificar</a>{% else %}<span class="text-muted">Sin acciones</span>{% endif %}</td></tr>{% empty %}<tr><td colspan="4">Sin asistencias.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://unpkg.com/html5-qrcode"></script>
+<script>
+    const startButton = document.getElementById("start-scanner");
+    const stopButton = document.getElementById("stop-scanner");
+    const reader = document.getElementById("qr-reader");
+    const message = document.getElementById("scanner-message");
+    const tokenInput = document.getElementById("token-input");
+    const attendanceForm = document.getElementById("attendance-form");
+    let scanner = null;
+
+    function showMessage(text, isError = false) {
+        message.textContent = text;
+        message.className = isError ? "small text-danger mt-2" : "small text-muted mt-2";
+    }
+
+    async function stopScanner() {
+        if (scanner) {
+            await scanner.stop();
+            scanner.clear();
+            scanner = null;
+        }
+        reader.classList.add("d-none");
+        stopButton.classList.add("d-none");
+        startButton.classList.remove("d-none");
+    }
+
+    startButton.addEventListener("click", async () => {
+        if (typeof Html5Qrcode === "undefined") {
+            showMessage("No se pudo cargar el lector QR. Ingresá el token manualmente.", true);
+            return;
+        }
+
+        reader.classList.remove("d-none");
+        stopButton.classList.remove("d-none");
+        startButton.classList.add("d-none");
+        showMessage("Permití el uso de la cámara y apuntá al QR del docente.");
+
+        scanner = new Html5Qrcode("qr-reader");
+        try {
+            await scanner.start(
+                { facingMode: "environment" },
+                { fps: 10, qrbox: { width: 250, height: 250 } },
+                async (decodedText) => {
+                    tokenInput.value = decodedText.trim().toUpperCase();
+                    showMessage("QR leído. Registrando asistencia...");
+                    await stopScanner();
+                    attendanceForm.submit();
+                }
+            );
+        } catch (error) {
+            showMessage("No se pudo abrir la cámara. Podés ingresar el token manualmente.", true);
+            await stopScanner();
+        }
+    });
+
+    stopButton.addEventListener("click", stopScanner);
+</script>
 {% endblock %}

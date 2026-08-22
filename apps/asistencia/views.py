@@ -5,6 +5,7 @@ from django.db import IntegrityError
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from django.views.decorators.cache import never_cache
 
 from apps.academico.models import Curso, CursoDocente, Inscripcion
 from apps.usuarios.decorators import alumno_required, docente_required
@@ -23,6 +24,7 @@ def dashboard_docente(request):
 
 
 @docente_required
+@never_cache
 def iniciar_clase(request, curso_id):
     curso = get_object_or_404(Curso, id=curso_id)
     if not CursoDocente.objects.filter(curso=curso, docente=request.user, activo=True).exists():
@@ -96,6 +98,7 @@ def token_sesion(request, sesion_id):
 
 
 @docente_required
+@never_cache
 def planilla_asistencia(request, clase_id):
     clase = get_object_or_404(Clase, id=clase_id, docente=request.user)
     sesion, _ = SesionAsistencia.objects.get_or_create(clase=clase)
@@ -142,6 +145,7 @@ def historial_clases(request):
 
 
 @docente_required
+@never_cache
 def editar_clase(request, clase_id):
     clase = get_object_or_404(Clase, id=clase_id, docente=request.user)
     if not clase.puede_editar_docente:
@@ -164,6 +168,7 @@ def editar_clase(request, clase_id):
 
 
 @docente_required
+@never_cache
 def eliminar_clase(request, clase_id):
     clase = get_object_or_404(Clase, id=clase_id, docente=request.user)
     if not clase.puede_editar_docente:
@@ -178,6 +183,7 @@ def eliminar_clase(request, clase_id):
 
 
 @alumno_required
+@never_cache
 def dashboard_alumno(request):
     inscripciones = Inscripcion.objects.filter(alumno=request.user).select_related("curso__espacio", "curso__comision")
     asistencias = (
@@ -213,7 +219,11 @@ def registrar_asistencia(request):
     registro, created = RegistroAsistencia.objects.get_or_create(
         sesion=sesion,
         alumno=request.user,
-        defaults={"estado": estado, "fecha_hora_registro": ahora},
+        defaults={
+            "estado": estado,
+            "fecha_hora_registro": ahora,
+            "ip_dispositivo": request.META.get("REMOTE_ADDR"),
+        },
     )
     if created:
         messages.success(request, f"Asistencia registrada: {registro.get_estado_display()}.")
@@ -245,6 +255,7 @@ def _buscar_sesion_por_token(token):
 
 
 @alumno_required
+@never_cache
 def justificar_asistencia(request, registro_id):
     registro = get_object_or_404(RegistroAsistencia, id=registro_id, alumno=request.user)
     justificacion = getattr(registro, "justificacion", None)

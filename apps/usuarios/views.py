@@ -2,10 +2,13 @@ from django.contrib.auth import logout
 from django.contrib.auth.views import LoginView
 from django.shortcuts import redirect
 from django.urls import reverse
+from django.utils.decorators import method_decorator
+from django.views.decorators.cache import never_cache
 
 from .forms import EmailAuthenticationForm
 
 
+@method_decorator(never_cache, name="dispatch")
 class UsuarioLoginView(LoginView):
     template_name = "usuarios/login.html"
     authentication_form = EmailAuthenticationForm
